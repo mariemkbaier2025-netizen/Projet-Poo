@@ -2,6 +2,7 @@ package com.ecopulse.service;
 
 import com.ecopulse.models.*;
 
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -21,6 +22,7 @@ public class SimulationService {
             List<String> alertesCritiques
     ) {}
 
+    private final EcoPulseDAO ecoPulseDAO = new EcoPulseDAO();
     private final Quartier quartier;
     private final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
 
@@ -30,7 +32,7 @@ public class SimulationService {
 
     /**
      * Implémente exactement le diagramme de séquence de simulation d'une crise climatique
-     * et de maintenance prédictive.
+     * et de maintenance prédictive, avec persistance MySQL.
      */
     public ResultatSimulation simulerCrise(TypeCrise typeCrise) {
         List<String> journal = new ArrayList<>();
@@ -41,6 +43,16 @@ public class SimulationService {
         // Étape 1 : quartier.simulerAlerte(typeCrise) -> creerAlerte(typeCrise, niveauGravite)
         AlerteUrbaine alerte = quartier.simulerAlerte(typeCrise);
         journal.add(horodater("Alerte créée [" + alerte.getIdAlerte() + "] — Gravité : " + alerte.getNiveauGravite() + "/5"));
+
+        // Persistance de l'alerte dans MySQL
+        try {
+            String messageBd = String.format("[%s] Alerte %s sur %s — Gravité : %d/5",
+                    alerte.getIdAlerte(), typeCrise.name(), quartier.getNom(), alerte.getNiveauGravite());
+            ecoPulseDAO.enregistrerAlerte(typeCrise.name(), messageBd);
+            journal.add(horodater("BD MySQL : Alerte [" + alerte.getIdAlerte() + "] enregistrée avec succès"));
+        } catch (SQLException e) {
+            journal.add(horodater("BD MySQL indisponible (mode hors-ligne) : " + e.getMessage()));
+        }
 
         if (alerte.estCritique()) {
             critiques.add("ALERTE CRITIQUE (" + alerte.getNiveauGravite() + "/5) : " + typeCrise.name() + " sur " + quartier.getNom());
@@ -108,6 +120,17 @@ public class SimulationService {
                 journal,
                 critiques
         );
+    }
+
+    /**
+     * Sauvegarde ou met à jour un citoyen et ses EcoPoints dans la base de données MySQL.
+     */
+    public void sauvegarderCitoyen(String idCitoyen, String nomCitoyen, int ecoPoints) {
+        try {
+            ecoPulseDAO.ajouterCitoyen(idCitoyen, nomCitoyen, ecoPoints);
+        } catch (SQLException e) {
+            System.err.println("BD MySQL indisponible (citoyen) : " + e.getMessage());
+        }
     }
 
     private String horodater(String message) {

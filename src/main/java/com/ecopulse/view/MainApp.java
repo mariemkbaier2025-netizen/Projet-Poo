@@ -2,22 +2,28 @@ package com.ecopulse.view;
 
 import com.ecopulse.models.Citoyen;
 import com.ecopulse.models.Quartier;
+import com.ecopulse.service.EcoPulseDAO;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
 import java.net.URL;
+import java.sql.SQLException;
+import java.util.UUID;
 
 public class MainApp extends Application {
 
     private Quartier quartier;
     private Citoyen citoyenConnecte;
     private boolean modeGestionnaire = true;
+    private final EcoPulseDAO ecoPulseDAO = new EcoPulseDAO();
 
     private BorderPane rootLayout;
     private VBox sidebar;
@@ -52,7 +58,7 @@ public class MainApp extends Application {
         HBox topBar = buildTopBar();
         rootLayout.setTop(topBar);
 
-        // Barre latérale de navigation
+        // Barre latérale de navigation + formulaire Admin BD
         sidebar = buildSidebar();
         rootLayout.setLeft(sidebar);
 
@@ -105,10 +111,10 @@ public class MainApp extends Application {
     }
 
     private VBox buildSidebar() {
-        VBox nav = new VBox(10);
+        VBox nav = new VBox(8);
         nav.getStyleClass().add("sidebar");
-        nav.setPadding(new Insets(20, 14, 20, 14));
-        nav.setPrefWidth(235);
+        nav.setPadding(new Insets(18, 14, 18, 14));
+        nav.setPrefWidth(255);
 
         Label menuHeader = new Label("NAVIGATION SYSTÈME");
         menuHeader.getStyleClass().add("sidebar-header");
@@ -120,8 +126,114 @@ public class MainApp extends Application {
         Button btnMaint = createNavButton("Parc & Maintenance", () -> rootLayout.setCenter(maintenanceView));
         Button btnCitoyen = createNavButton("Engagement Citoyen", () -> rootLayout.setCenter(citoyenView));
 
-        nav.getChildren().addAll(menuHeader, btnDash, btnEnergie, btnEau, btnSimul, btnMaint, btnCitoyen);
+        // --- SECTION ADMIN : AJOUT D'UN CITOYEN (ID AUTO + VALIDATIONS) ---
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        Label adminHeader = new Label("ADMIN • NOUVEAU CITOYEN");
+        adminHeader.getStyleClass().add("sidebar-header");
+
+        TextField txtNomCitoyen = new TextField();
+        txtNomCitoyen.setPromptText("Nom complet (ex: Sami Khelifi)");
+
+        TextField txtEmailCitoyen = new TextField();
+        txtEmailCitoyen.setPromptText("Email (ex: sami@mail.tn)");
+
+        Button btnAjouterCitoyen = new Button("+ Ajouter Citoyen");
+        btnAjouterCitoyen.getStyleClass().add("btn-primary");
+        btnAjouterCitoyen.setMaxWidth(Double.MAX_VALUE);
+
+        Label lblStatutBd = new Label();
+        lblStatutBd.setWrapText(true);
+        lblStatutBd.setStyle("-fx-font-size: 11px;");
+
+        btnAjouterCitoyen.setOnAction(e -> {
+            String nom = txtNomCitoyen.getText().trim();
+            String email = txtEmailCitoyen.getText().trim().toLowerCase();
+
+            // 1. Validation du nom complet (minimum 3 caractères, lettres/espaces/tirets)
+            if (nom.length() < 3 || !nom.matches("^[\\p{L}][\\p{L} '-]{1,58}[\\p{L}]$")) {
+                lblStatutBd.setStyle("-fx-font-size: 11px; -fx-text-fill: #ef5350;");
+                lblStatutBd.setText("Nom invalide (min. 3 lettres, sans chiffres).");
+                return;
+            }
+
+            // 2. Validation stricte du format de l'email
+            if (email.isEmpty() || !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+                lblStatutBd.setStyle("-fx-font-size: 11px; -fx-text-fill: #ef5350;");
+                lblStatutBd.setText("Format email invalide (ex: nom@domaine.tn).");
+                return;
+            }
+
+            // 3. Vérification de l'unicité de l'email
+            boolean emailExiste = quartier.getCitoyens().stream()
+                    .anyMatch(c -> c.getEmail() != null && c.getEmail().equalsIgnoreCase(email));
+            if (emailExiste) {
+                lblStatutBd.setStyle("-fx-font-size: 11px; -fx-text-fill: #ef5350;");
+                lblStatutBd.setText("Erreur : cet email est déjà utilisé.");
+                return;
+            }
+
+            // 4. Génération automatique d'un ID unique (CIT-XXX)
+            String idGenere = genererIdCitoyenUnique();
+
+            // 5. Ajout en mémoire dans le quartier
+            Citoyen nouveau = new Citoyen(idGenere, nom, email, 0);
+            quartier.getCitoyens().add(nouveau);
+
+            // 6. Sauvegarde dans MySQL via EcoPulseDAO
+            try {
+                ecoPulseDAO.ajouterCitoyen(idGenere, nom, 0);
+                lblStatutBd.setStyle("-fx-font-size: 11px; -fx-text-fill: #66bb6a;");
+                lblStatutBd.setText("Ajouté (" + idGenere + ") & sauvé en MySQL !");
+            } catch (SQLException ex) {
+                lblStatutBd.setStyle("-fx-font-size: 11px; -fx-text-fill: #ffa726;");
+                lblStatutBd.setText("Ajouté (" + idGenere + ") en mémoire (MySQL arrêté).");
+            }
+
+            txtNomCitoyen.clear();
+            txtEmailCitoyen.clear();
+            rafraichirToutesLesVues();
+        });
+
+        nav.getChildren().addAll(
+                menuHeader, btnDash, btnEnergie, btnEau, btnSimul, btnMaint, btnCitoyen,
+                spacer, new Separator(), adminHeader, txtNomCitoyen, txtEmailCitoyen, btnAjouterCitoyen, lblStatutBd
+        );
         return nav;
+    }
+
+    /**
+     * Génère automatiquement un identifiant unique de type CIT-105, CIT-106...
+     * en vérifiant que l'ID n'existe ni en mémoire ni dans la liste actuelle.
+     */
+    private String genererIdCitoyenUnique() {
+        int maxNum = 100;
+        for (Citoyen c : quartier.getCitoyens()) {
+            String id = c.getIdCitoyen();
+            if (id != null && id.startsWith("CIT-")) {
+                try {
+                    int num = Integer.parseInt(id.substring(4));
+                    if (num > maxNum) {
+                        maxNum = num;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+
+        String candidat;
+        do {
+            maxNum++;
+            candidat = "CIT-" + maxNum;
+        } while (idExisteDeja(candidat));
+
+        return candidat;
+    }
+
+    private boolean idExisteDeja(String idRecherche) {
+        return quartier.getCitoyens().stream()
+                .anyMatch(c -> idRecherche.equalsIgnoreCase(c.getIdCitoyen()));
     }
 
     private Button createNavButton(String text, Runnable action) {
