@@ -1,0 +1,287 @@
+/* Thème Smart City Écologique Moderne — ECOCITY : EcoPulse */
+.app-root {
+    -fx-background-color: #0f172a;
+    -fx-font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+}
+
+.top-bar {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+    -fx-border-width: 0 0 1 0;
+}
+
+.brand-logo {
+    -fx-text-fill: #10b981;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.role-label {
+    -fx-text-fill: #e2e8f0;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.sidebar {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+    -fx-border-width: 0 1 0 0;
+}
+
+.sidebar-header {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 8 8;
+}
+
+.nav-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #cbd5e1;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-padding: 11 14 11 14;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.nav-btn:hover {
+    -fx-background-color: #334155;
+    -fx-text-fill: #10b981;
+}
+
+.main-scroll {
+    -fx-background-color: #0f172a;
+    -fx-background: #0f172a;
+}
+
+.view-container {
+    -fx-background-color: #0f172a;
+}
+
+.page-title {
+    -fx-text-fill: #f8fafc;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.page-subtitle {
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 13px;
+}
+
+.section-title {
+    -fx-text-fill: #38bdf8;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.card, .kpi-card {
+    -fx-background-color: #1e293b;
+    -fx-background-radius: 12;
+    -fx-border-color: #334155;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 10, 0, 0, 4);
+}
+
+.card-title {
+    -fx-text-fill: #f1f5f9;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.card-body-text {
+    -fx-text-fill: #cbd5e1;
+    -fx-font-size: 13px;
+    -fx-line-spacing: 3px;
+}
+
+.kpi-title {
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.kpi-desc {
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 12px;
+}
+
+.kpi-value-emerald {
+    -fx-text-fill: #10b981;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.kpi-value-amber {
+    -fx-text-fill: #f59e0b;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.kpi-value-cyan {
+    -fx-text-fill: #06b6d4;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.kpi-value-rose {
+    -fx-text-fill: #f43f5e;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+/* Boutons */
+.btn-primary {
+    -fx-background-color: #10b981;
+    -fx-text-fill: #052e16;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+.btn-primary:hover { -fx-background-color: #34d399; }
+
+.btn-cyan {
+    -fx-background-color: #06b6d4;
+    -fx-text-fill: #083344;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+.btn-cyan:hover { -fx-background-color: #22d3ee; }
+
+.btn-secondary {
+    -fx-background-color: #334155;
+    -fx-text-fill: #f8fafc;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+.btn-secondary:hover { -fx-background-color: #475569; }
+
+.btn-danger {
+    -fx-background-color: #e11d48;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+.btn-danger:hover { -fx-background-color: #f43f5e; }
+
+/* Badges */
+.badge-success {
+    -fx-background-color: rgba(16, 185, 129, 0.2);
+    -fx-text-fill: #34d399;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-padding: 4 8 4 8;
+    -fx-background-radius: 6;
+}
+
+.badge-warning {
+    -fx-background-color: rgba(245, 158, 11, 0.2);
+    -fx-text-fill: #fbbf24;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-padding: 4 8 4 8;
+    -fx-background-radius: 6;
+}
+
+.badge-danger {
+    -fx-background-color: rgba(244, 63, 94, 0.2);
+    -fx-text-fill: #fb7185;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-padding: 4 8 4 8;
+    -fx-background-radius: 6;
+}
+
+/* Alertes & Podium */
+.alert-item-critical, .alert-item-warning, .alert-item-info, .podium-row {
+    -fx-padding: 8 12 8 12;
+    -fx-background-radius: 8;
+}
+.alert-item-critical {
+    -fx-background-color: rgba(244, 63, 94, 0.15);
+    -fx-text-fill: #fda4af;
+}
+.alert-item-warning {
+    -fx-background-color: rgba(245, 158, 11, 0.15);
+}
+.alert-item-info {
+    -fx-background-color: rgba(16, 185, 129, 0.15);
+}
+.podium-row {
+    -fx-background-color: #0f172a;
+}
+.alert-text {
+    -fx-text-fill: #f1f5f9;
+    -fx-font-size: 13px;
+}
+
+.feedback-banner {
+    -fx-background-color: rgba(6, 182, 212, 0.18);
+    -fx-border-color: #06b6d4;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #67e8f9;
+    -fx-padding: 10 14 10 14;
+    -fx-font-weight: bold;
+}
+
+/* Jauges & Graphiques */
+.eco-progress .bar { -fx-background-color: #10b981; -fx-background-radius: 6; }
+.water-progress .bar { -fx-background-color: #06b6d4; -fx-background-radius: 6; }
+.progress-bar .track { -fx-background-color: #0f172a; -fx-background-radius: 6; }
+
+.chart-title, .axis-label, .chart-legend-item {
+    -fx-text-fill: #e2e8f0;
+}
+.chart-legend {
+    -fx-background-color: transparent;
+}
+.chart-plot-background {
+    -fx-background-color: #0f172a;
+}
+
+/* Console & Tables */
+.console-area {
+    -fx-control-inner-background: #020617;
+    -fx-text-fill: #34d399;
+    -fx-font-family: "Consolas", "JetBrains Mono", monospace;
+    -fx-font-size: 12px;
+}
+
+.table-view {
+    -fx-background-color: #0f172a;
+    -fx-border-color: #334155;
+}
+.table-view .column-header-background {
+    -fx-background-color: #1e293b;
+}
+.table-view .column-header .label {
+    -fx-text-fill: #f8fafc;
+    -fx-font-weight: bold;
+}
+.table-row-cell {
+    -fx-background-color: #0f172a;
+    -fx-text-fill: #e2e8f0;
+}
+.table-row-cell:odd {
+    -fx-background-color: #162033;
+}
+.table-row-cell:selected {
+    -fx-background-color: #065f46;
+}
+.table-cell {
+    -fx-text-fill: #e2e8f0;
+}
+.label {
+    -fx-text-fill: #e2e8f0;
+}
