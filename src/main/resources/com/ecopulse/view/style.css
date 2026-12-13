@@ -1,287 +1,229 @@
-/* Thème Smart City Écologique Moderne — ECOCITY : EcoPulse */
-.app-root {
-    -fx-background-color: #0f172a;
-    -fx-font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+/* =========================================================
+   ECOCITY : EcoPulse — Design Éditorial Sobre & Humain
+   ========================================================= */
+
+.root, .app-root {
+    -fx-base: #F9FAFB;
+    -fx-background-color: #F9FAFB;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #111827;
 }
 
+/* --- TOP BAR --- */
 .top-bar {
-    -fx-background-color: #1e293b;
-    -fx-border-color: #334155;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E5E7EB;
     -fx-border-width: 0 0 1 0;
 }
 
 .brand-logo {
-    -fx-text-fill: #10b981;
-    -fx-font-size: 20px;
-    -fx-font-weight: bold;
+    -fx-font-size: 17px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #111827;
 }
 
 .role-label {
-    -fx-text-fill: #e2e8f0;
-    -fx-font-weight: bold;
-    -fx-font-size: 13px;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #374151;
+    -fx-padding: 5 12 5 12;
+    -fx-background-color: #F3F4F6;
+    -fx-background-radius: 6;
 }
 
+/* --- SIDEBAR --- */
 .sidebar {
-    -fx-background-color: #1e293b;
-    -fx-border-color: #334155;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E5E7EB;
     -fx-border-width: 0 1 0 0;
 }
 
 .sidebar-header {
-    -fx-text-fill: #64748b;
     -fx-font-size: 11px;
-    -fx-font-weight: bold;
-    -fx-padding: 0 0 8 8;
+    -fx-font-weight: 700;
+    -fx-text-fill: #6B7280;
+    -fx-padding: 6 0 4 6;
 }
 
 .nav-btn {
     -fx-background-color: transparent;
-    -fx-text-fill: #cbd5e1;
-    -fx-font-size: 14px;
-    -fx-font-weight: 600;
-    -fx-padding: 11 14 11 14;
-    -fx-background-radius: 8;
+    -fx-text-fill: #374151;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: 500;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 6;
     -fx-cursor: hand;
 }
 
 .nav-btn:hover {
-    -fx-background-color: #334155;
-    -fx-text-fill: #10b981;
+    -fx-background-color: #F3F4F6;
+    -fx-text-fill: #111827;
 }
 
-.main-scroll {
-    -fx-background-color: #0f172a;
-    -fx-background: #0f172a;
+.nav-btn:pressed, .nav-btn-active {
+    -fx-background-color: #ECFDF5;
+    -fx-text-fill: #065F46;
+    -fx-font-weight: 600;
 }
 
-.view-container {
-    -fx-background-color: #0f172a;
-}
-
-.page-title {
-    -fx-text-fill: #f8fafc;
-    -fx-font-size: 22px;
-    -fx-font-weight: bold;
-}
-
-.page-subtitle {
-    -fx-text-fill: #94a3b8;
-    -fx-font-size: 13px;
-}
-
-.section-title {
-    -fx-text-fill: #38bdf8;
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-}
-
-.card, .kpi-card {
-    -fx-background-color: #1e293b;
-    -fx-background-radius: 12;
-    -fx-border-color: #334155;
-    -fx-border-radius: 12;
+/* --- CARTES & CONTENEURS --- */
+.card, .kpi-card, .panel, .chart-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 8;
     -fx-border-width: 1;
-    -fx-padding: 18;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 10, 0, 0, 4);
+    -fx-padding: 16;
 }
 
-.card-title {
-    -fx-text-fill: #f1f5f9;
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
+/* --- TITRES & TEXTES --- */
+.label {
+    -fx-text-fill: #1F2937;
 }
 
-.card-body-text {
-    -fx-text-fill: #cbd5e1;
-    -fx-font-size: 13px;
-    -fx-line-spacing: 3px;
+.title, .section-title, .view-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #111827;
 }
 
-.kpi-title {
-    -fx-text-fill: #94a3b8;
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
+.subtitle, .muted-text {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #6B7280;
 }
 
-.kpi-desc {
-    -fx-text-fill: #94a3b8;
-    -fx-font-size: 12px;
-}
-
-.kpi-value-emerald {
-    -fx-text-fill: #10b981;
-    -fx-font-size: 26px;
-    -fx-font-weight: bold;
-}
-
-.kpi-value-amber {
-    -fx-text-fill: #f59e0b;
-    -fx-font-size: 26px;
-    -fx-font-weight: bold;
-}
-
-.kpi-value-cyan {
-    -fx-text-fill: #06b6d4;
-    -fx-font-size: 26px;
-    -fx-font-weight: bold;
-}
-
-.kpi-value-rose {
-    -fx-text-fill: #f43f5e;
-    -fx-font-size: 22px;
-    -fx-font-weight: bold;
-}
-
-/* Boutons */
-.btn-primary {
-    -fx-background-color: #10b981;
-    -fx-text-fill: #052e16;
-    -fx-font-weight: bold;
-    -fx-background-radius: 8;
-    -fx-padding: 8 14 8 14;
-    -fx-cursor: hand;
-}
-.btn-primary:hover { -fx-background-color: #34d399; }
-
-.btn-cyan {
-    -fx-background-color: #06b6d4;
-    -fx-text-fill: #083344;
-    -fx-font-weight: bold;
-    -fx-background-radius: 8;
-    -fx-padding: 8 14 8 14;
-    -fx-cursor: hand;
-}
-.btn-cyan:hover { -fx-background-color: #22d3ee; }
-
-.btn-secondary {
-    -fx-background-color: #334155;
-    -fx-text-fill: #f8fafc;
-    -fx-font-weight: bold;
-    -fx-background-radius: 8;
-    -fx-padding: 8 14 8 14;
-    -fx-cursor: hand;
-}
-.btn-secondary:hover { -fx-background-color: #475569; }
-
-.btn-danger {
-    -fx-background-color: #e11d48;
-    -fx-text-fill: #ffffff;
-    -fx-font-weight: bold;
-    -fx-background-radius: 8;
-    -fx-padding: 8 14 8 14;
-    -fx-cursor: hand;
-}
-.btn-danger:hover { -fx-background-color: #f43f5e; }
-
-/* Badges */
+/* --- BADGES SOBRES --- */
 .badge-success {
-    -fx-background-color: rgba(16, 185, 129, 0.2);
-    -fx-text-fill: #34d399;
-    -fx-font-weight: bold;
-    -fx-font-size: 11px;
-    -fx-padding: 4 8 4 8;
-    -fx-background-radius: 6;
+    -fx-background-color: #ECFDF5;
+    -fx-text-fill: #065F46;
+    -fx-border-color: #A7F3D0;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-font-weight: 600;
+    -fx-font-size: 11.5px;
+    -fx-padding: 4 10 4 10;
 }
 
 .badge-warning {
-    -fx-background-color: rgba(245, 158, 11, 0.2);
-    -fx-text-fill: #fbbf24;
-    -fx-font-weight: bold;
-    -fx-font-size: 11px;
-    -fx-padding: 4 8 4 8;
-    -fx-background-radius: 6;
+    -fx-background-color: #FFFBEB;
+    -fx-text-fill: #92400E;
+    -fx-border-color: #FDE68A;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-padding: 4 10 4 10;
 }
 
-.badge-danger {
-    -fx-background-color: rgba(244, 63, 94, 0.2);
-    -fx-text-fill: #fb7185;
-    -fx-font-weight: bold;
-    -fx-font-size: 11px;
-    -fx-padding: 4 8 4 8;
-    -fx-background-radius: 6;
+.badge-danger, .badge-critical {
+    -fx-background-color: #FEF2F2;
+    -fx-text-fill: #991B1B;
+    -fx-border-color: #FECACA;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-font-weight: 600;
+    -fx-font-size: 11.5px;
+    -fx-padding: 4 10 4 10;
 }
 
-/* Alertes & Podium */
-.alert-item-critical, .alert-item-warning, .alert-item-info, .podium-row {
-    -fx-padding: 8 12 8 12;
-    -fx-background-radius: 8;
-}
-.alert-item-critical {
-    -fx-background-color: rgba(244, 63, 94, 0.15);
-    -fx-text-fill: #fda4af;
-}
-.alert-item-warning {
-    -fx-background-color: rgba(245, 158, 11, 0.15);
-}
-.alert-item-info {
-    -fx-background-color: rgba(16, 185, 129, 0.15);
-}
-.podium-row {
-    -fx-background-color: #0f172a;
-}
-.alert-text {
-    -fx-text-fill: #f1f5f9;
+/* --- BOUTONS SOBRES & NATURELS (Style Application Métier) --- */
+.button {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 8 14 8 14;
     -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
 }
 
-.feedback-banner {
-    -fx-background-color: rgba(6, 182, 212, 0.18);
-    -fx-border-color: #06b6d4;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-text-fill: #67e8f9;
-    -fx-padding: 10 14 10 14;
-    -fx-font-weight: bold;
+.btn-primary {
+    -fx-background-color: #15803D;
+    -fx-text-fill: #FFFFFF;
 }
 
-/* Jauges & Graphiques */
-.eco-progress .bar { -fx-background-color: #10b981; -fx-background-radius: 6; }
-.water-progress .bar { -fx-background-color: #06b6d4; -fx-background-radius: 6; }
-.progress-bar .track { -fx-background-color: #0f172a; -fx-background-radius: 6; }
-
-.chart-title, .axis-label, .chart-legend-item {
-    -fx-text-fill: #e2e8f0;
-}
-.chart-legend {
-    -fx-background-color: transparent;
-}
-.chart-plot-background {
-    -fx-background-color: #0f172a;
+.btn-primary:hover {
+    -fx-background-color: #166534;
 }
 
-/* Console & Tables */
-.console-area {
-    -fx-control-inner-background: #020617;
-    -fx-text-fill: #34d399;
-    -fx-font-family: "Consolas", "JetBrains Mono", monospace;
+.btn-cyan, .btn-secondary {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #374151;
+    -fx-border-color: #D1D5DB;
+    -fx-border-width: 1;
+}
+
+.btn-cyan:hover, .btn-secondary:hover {
+    -fx-background-color: #F3F4F6;
+    -fx-text-fill: #111827;
+}
+
+.btn-danger {
+    -fx-background-color: #B91C1C;
+    -fx-text-fill: #FFFFFF;
+}
+
+.btn-danger:hover {
+    -fx-background-color: #991B1B;
+}
+
+/* --- CHAMPS DE SAISIE --- */
+.text-field, .password-field, .combo-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D1D5DB;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 11 8 11;
+    -fx-text-fill: #111827;
+    -fx-prompt-text-fill: #9CA3AF;
+}
+
+.text-field:focused, .password-field:focused, .combo-box:focused {
+    -fx-border-color: #15803D;
+    -fx-border-width: 1.5;
+}
+
+/* --- TABLEAUX & LISTES --- */
+.table-view, .list-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #F9FAFB;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #374151;
+    -fx-font-weight: 600;
     -fx-font-size: 12px;
 }
 
-.table-view {
-    -fx-background-color: #0f172a;
-    -fx-border-color: #334155;
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #1F2937;
+    -fx-padding: 8 12 8 12;
+    -fx-border-color: transparent transparent #F3F4F6 transparent;
 }
-.table-view .column-header-background {
-    -fx-background-color: #1e293b;
+
+.list-cell:filled:selected {
+    -fx-background-color: #ECFDF5;
+    -fx-text-fill: #065F46;
+    -fx-font-weight: 600;
 }
-.table-view .column-header .label {
-    -fx-text-fill: #f8fafc;
-    -fx-font-weight: bold;
+
+.progress-bar > .track {
+    -fx-background-color: #E5E7EB;
+    -fx-background-radius: 4;
 }
-.table-row-cell {
-    -fx-background-color: #0f172a;
-    -fx-text-fill: #e2e8f0;
+
+.progress-bar > .bar {
+    -fx-background-color: #15803D;
+    -fx-background-radius: 4;
 }
-.table-row-cell:odd {
-    -fx-background-color: #162033;
-}
-.table-row-cell:selected {
-    -fx-background-color: #065f46;
-}
-.table-cell {
-    -fx-text-fill: #e2e8f0;
-}
-.label {
-    -fx-text-fill: #e2e8f0;
+
+.scroll-pane, .scroll-pane > .viewport {
+    -fx-background-color: transparent;
 }

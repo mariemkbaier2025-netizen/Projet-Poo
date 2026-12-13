@@ -126,7 +126,6 @@ public class Quartier {
     }
 
     public static Quartier initialiserDonneesCentreUrbainNord() {
-        // Instantané exact du Diagramme d'Objets (19 juillet 2026, 19h05)
         Quartier cun = new Quartier("Q-CUN-01", "Centre Urbain Nord - Tunis", 45.0, 84.5);
 
         OmbriereSolaire omb01 = new OmbriereSolaire(
@@ -150,11 +149,11 @@ public class Quartier {
         );
         ev01.setMajelSource(majel01);
 
-        // Équipements complémentaires pour enrichir la supervision du quartier
         OmbriereSolaire omb02 = new OmbriereSolaire(
                 "OMB-02", "Ombrière Technopôle", "Centre Urbain Nord", true, 96.0,
                 45.0, 36.2, 220.0, 0.84, 650.0
         );
+
         MajelConnecte majel02 = new MajelConnecte(
                 "MAJ-02", "Majel Esplanade Facultés", "Centre Urbain Nord", true, 79.0,
                 35000.0, 19500.0, "Arrosage_OK", 95.0
@@ -186,33 +185,7 @@ public class Quartier {
         );
         cun.alertes.add(alerte19h);
 
-        // Citoyen principal cit01 : Amine Ben Ali
-        Citoyen cit01 = new Citoyen("CIT-104", "Amine Ben Ali", "amine.benali@tunis.tn", 200);
-        EcoGeste geste01 = new EcoGeste("ACT-501", LocalDateTime.of(2026, 7, 19, 18, 30), "Clim à 26°C", 2.4);
-        geste01.validerAction();
-        cit01.actions.add(geste01);
-        cit01.crediterPoints(geste01.getPointsGagnes()); // +50 => 250
-
-        SignalementFuite fuite01 = new SignalementFuite("ACT-502", LocalDateTime.of(2026, 7, 19, 18, 45), "Rue du Lac Léman", "Moyenne");
-        fuite01.confirmerFuite();
-        cit01.actions.add(fuite01);
-        cit01.crediterPoints(fuite01.getPointsGagnes()); // +100 => 350 EcoPoints exacts !
-
-        // 3 autres citoyens tunisiens pour le podium
-        Citoyen cit02 = new Citoyen("CIT-108", "Yasmine Trabelsi", "yasmine.trabelsi@tunis.tn", 520);
-        cit02.actions.add(new EcoGeste("ACT-488", LocalDateTime.of(2026, 7, 18, 14, 15), "Arrosage nocturne", 1.8));
-
-        Citoyen cit03 = new Citoyen("CIT-112", "Mehdi Gharbi", "mehdi.gharbi@tunis.tn", 290);
-        cit03.actions.add(new EcoGeste("ACT-495", LocalDateTime.of(2026, 7, 19, 10, 20), "Clim à 26°C", 2.1));
-
-        Citoyen cit04 = new Citoyen("CIT-119", "Salma Chaabane", "salma.chaabane@tunis.tn", 180);
-
-        cun.citoyens.add(cit01);
-        cun.citoyens.add(cit02);
-        cun.citoyens.add(cit03);
-        cun.citoyens.add(cit04);
-
-        // Conserver l'EcoScore initial de référence (84.5)
+        // Liste des citoyens vide au départ : alimentée uniquement par les connexions et MySQL
         cun.setEcoScore(84.5);
         return cun;
     }
