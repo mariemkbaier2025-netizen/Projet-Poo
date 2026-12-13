@@ -7,20 +7,22 @@ import com.ecopulse.exceptions.EquipementIntrouvableException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class Quartier {
-    private String idQuartier;
-    private String nom;
-    private double superficieHa;
+    private final String idQuartier;
+    private final String nom;
+    private final double superficieHa;
     private double ecoScore;
 
-    public List<EquipementUrbain> equipements;
-    public List<Citoyen> citoyens;
-    public List<AlerteUrbaine> alertes;
-    public List<InterventionMaintenance> interventions;
+    private final List<EquipementUrbain> equipements;
+    private final List<Citoyen> citoyens;
+    private final List<AlerteUrbaine> alertes;
+    private final List<InterventionMaintenance> interventions;
 
     public Quartier(String idQuartier, String nom, double superficieHa, double ecoScore) {
         this.idQuartier = idQuartier;
@@ -60,6 +62,66 @@ public class Quartier {
         return true;
     }
 
+    /**
+     * Valide les données, génère un identifiant unique et inscrit un nouveau citoyen.
+     */
+    public Citoyen inscrireCitoyen(String nomComplet, String email) throws DonneeInvalideException {
+        String nomNettoye = (nomComplet == null) ? "" : nomComplet.trim();
+        String emailNettoye = (email == null) ? "" : email.trim().toLowerCase();
+
+        if (nomNettoye.length() < 3 || !nomNettoye.matches("^[\\p{L}][\\p{L} '-]{1,58}[\\p{L}]$")) {
+            throw new DonneeInvalideException("Nom invalide (minimum 3 lettres, sans chiffres).");
+        }
+        if (emailNettoye.isEmpty() || !emailNettoye.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            throw new DonneeInvalideException("Adresse email invalide (ex: nom@domaine.tn).");
+        }
+        if (rechercherCitoyenParEmail(emailNettoye).isPresent()) {
+            throw new DonneeInvalideException("Cet email est déjà enregistré dans le quartier.");
+        }
+
+        String idGenere = genererIdCitoyenUnique();
+        Citoyen nouveau = new Citoyen(idGenere, nomNettoye, emailNettoye, 0);
+        this.citoyens.add(nouveau);
+        return nouveau;
+    }
+
+    public Optional<Citoyen> rechercherCitoyenParEmail(String email) {
+        if (email == null) return Optional.empty();
+        return citoyens.stream()
+                .filter(c -> c.getEmail() != null && c.getEmail().equalsIgnoreCase(email.trim()))
+                .findFirst();
+    }
+
+    private String genererIdCitoyenUnique() {
+        int maxNum = 100;
+        for (Citoyen c : citoyens) {
+            String id = c.getIdCitoyen();
+            if (id != null && id.startsWith("CIT-")) {
+                try {
+                    int num = Integer.parseInt(id.substring(4));
+                    if (num > maxNum) maxNum = num;
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        String candidat;
+        do {
+            maxNum++;
+            candidat = "CIT-" + maxNum;
+        } while (idCitoyenExiste(candidat));
+        return candidat;
+    }
+
+    private boolean idCitoyenExiste(String idRecherche) {
+        return citoyens.stream().anyMatch(c -> idRecherche.equalsIgnoreCase(c.getIdCitoyen()));
+    }
+
+    public void ajouterIntervention(InterventionMaintenance intervention) {
+        if (intervention != null) {
+            this.interventions.add(intervention);
+        }
+    }
+
     public double calculerBilanElectriqueKw() {
         double bilan = 0.0;
         for (EquipementUrbain eq : equipements) {
@@ -73,8 +135,8 @@ public class Quartier {
     public double calculerReserveHydriqueLitres() {
         double totalLitres = 0.0;
         for (EquipementUrbain eq : equipements) {
-            if (eq instanceof MajelConnecte majel && majel.isActif()) {
-                totalLitres += majel.getVolumeActuelLitres();
+            if (eq instanceof StockageHydrique stockage && stockage.isActif()) {
+                totalLitres += stockage.getVolumeActuelLitres();
             }
         }
         return Math.round(totalLitres * 10.0) / 10.0;
@@ -132,17 +194,14 @@ public class Quartier {
                 "OMB-01", "Ombrière Parking Nord", "Centre Urbain Nord", true, 92.0,
                 60.0, 48.5, 300.0, 0.81, 650.0
         );
-
         BorneRecharge borne01 = new BorneRecharge(
                 "BRN-01", "Borne Rapide Avenue", "Centre Urbain Nord", true, 42.0,
                 50.0, 18.0, 4, 2, true
         );
-
         MajelConnecte majel01 = new MajelConnecte(
                 "MAJ-01", "Majel Central Parc", "Centre Urbain Nord", true, 88.0,
                 50000.0, 32000.0, "Arrosage_OK", 120.0
         );
-
         EspaceVertConnecte ev01 = new EspaceVertConnecte(
                 "EV-01", "Jardin Public CUN", "Centre Urbain Nord", true, 95.0,
                 2000.0, 450.0, 1200.0, 38.0, true
@@ -153,20 +212,21 @@ public class Quartier {
                 "OMB-02", "Ombrière Technopôle", "Centre Urbain Nord", true, 96.0,
                 45.0, 36.2, 220.0, 0.84, 650.0
         );
-
         MajelConnecte majel02 = new MajelConnecte(
                 "MAJ-02", "Majel Esplanade Facultés", "Centre Urbain Nord", true, 79.0,
                 35000.0, 19500.0, "Arrosage_OK", 95.0
         );
 
-        cun.equipements.add(omb01);
-        cun.equipements.add(borne01);
-        cun.equipements.add(majel01);
-        cun.equipements.add(ev01);
-        cun.equipements.add(omb02);
-        cun.equipements.add(majel02);
+        try {
+            cun.ajouterEquipement(omb01);
+            cun.ajouterEquipement(borne01);
+            cun.ajouterEquipement(majel01);
+            cun.ajouterEquipement(ev01);
+            cun.ajouterEquipement(omb02);
+            cun.ajouterEquipement(majel02);
+        } catch (DonneeInvalideException | CapaciteDepasseeException ignored) {
+        }
 
-        // Intervention planifiée initiale sur borne01 (maint01)
         InterventionMaintenance maint01 = new InterventionMaintenance(
                 "INT-2026-08",
                 LocalDate.of(2026, 7, 20),
@@ -174,9 +234,8 @@ public class Quartier {
                 "PLANIFIEE"
         );
         maint01.planifier(borne01);
-        cun.interventions.add(maint01);
+        cun.ajouterIntervention(maint01);
 
-        // Alerte initiale alerte19h
         AlerteUrbaine alerte19h = new AlerteUrbaine(
                 "AL-2026-0719",
                 TypeCrise.PIC_ELECTRIQUE_ETE_19H,
@@ -185,7 +244,6 @@ public class Quartier {
         );
         cun.alertes.add(alerte19h);
 
-        // Liste des citoyens vide au départ : alimentée uniquement par les connexions et MySQL
         cun.setEcoScore(84.5);
         return cun;
     }
@@ -211,18 +269,18 @@ public class Quartier {
     }
 
     public List<EquipementUrbain> getEquipements() {
-        return equipements;
+        return Collections.unmodifiableList(equipements);
     }
 
     public List<Citoyen> getCitoyens() {
-        return citoyens;
+        return Collections.unmodifiableList(citoyens);
     }
 
     public List<AlerteUrbaine> getAlertes() {
-        return alertes;
+        return Collections.unmodifiableList(alertes);
     }
 
     public List<InterventionMaintenance> getInterventions() {
-        return interventions;
+        return Collections.unmodifiableList(interventions);
     }
 }

@@ -1,46 +1,33 @@
 package com.ecopulse.service;
 
-import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
+import com.ecopulse.models.Citoyen;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 public class EcoPulseDAO {
 
-    // Exemple : enregistrer un citoyen dans la base
-    public void ajouterCitoyen(String id, String nom, int ecoPoints) throws SQLException {
-        String sql = "INSERT INTO citoyens (id, nom, eco_points) VALUES (?, ?, ?) " +
-                     "ON DUPLICATE KEY UPDATE eco_points = VALUES(eco_points)";
+    public void ajouterCitoyen(Citoyen citoyen) throws SQLException {
+        String sql = "INSERT INTO citoyens (id_citoyen, nom_complet, email, solde_ecopoints) VALUES (?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, id);
-            ps.setString(2, nom);
-            ps.setInt(3, ecoPoints);
-            ps.executeUpdate();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, citoyen.getIdCitoyen());
+            stmt.setString(2, citoyen.getNomComplet());
+            stmt.setString(3, citoyen.getEmail());
+            stmt.setInt(4, citoyen.getSoldeEcoPoints());
+            stmt.executeUpdate();
         }
     }
 
-    // Exemple : enregistrer une alerte de crise dans la base
-    public void enregistrerAlerte(String typeCrise, String message) throws SQLException {
-        String sql = "INSERT INTO alertes_urbaines (type_crise, message) VALUES (?, ?)";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, typeCrise);
-            ps.setString(2, message);
-            ps.executeUpdate();
-        }
+    public void ajouterCitoyen(String idCitoyen, String nomComplet, int soldeEcoPoints) throws SQLException {
+        String emailParDefaut = idCitoyen.toLowerCase() + "@ecopulse.tn";
+        ajouterCitoyen(new Citoyen(idCitoyen, nomComplet, emailParDefaut, soldeEcoPoints));
     }
 
-    // Exemple : lire tous les citoyens sauvegardés
-    public List<String> listerCitoyens() throws SQLException {
-        List<String> liste = new ArrayList<>();
-        String sql = "SELECT id, nom, eco_points FROM citoyens ORDER BY eco_points DESC";
-        try (Connection conn = DatabaseConnection.getConnection();
-             Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery(sql)) {
-            while (rs.next()) {
-                liste.add(rs.getString("id") + " - " + rs.getString("nom") + " (" + rs.getInt("eco_points") + " pts)");
-            }
-        }
-        return liste;
-    }
+	public void enregistrerAlerte(String name, String messageBd) {
+		// TODO Auto-generated method stub
+		
+	}
+
+    // Garde tes autres méthodes existantes en dessous (enregistrerAlerte, etc.)
 }

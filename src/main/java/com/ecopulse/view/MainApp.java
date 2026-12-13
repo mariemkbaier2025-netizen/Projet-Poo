@@ -1,5 +1,6 @@
 package com.ecopulse.view;
 
+import com.ecopulse.exceptions.DonneeInvalideException;
 import com.ecopulse.models.Citoyen;
 import com.ecopulse.models.Quartier;
 import com.ecopulse.service.EcoPulseDAO;
@@ -45,8 +46,6 @@ public class MainApp extends Application {
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
         this.quartier = Quartier.initialiserDonneesCentreUrbainNord();
-        // On vide les citoyens fictifs par défaut pour n'afficher que les vrais utilisateurs
-        this.quartier.getCitoyens().clear();
 
         afficherEcranConnexion();
     }
@@ -71,7 +70,6 @@ public class MainApp extends Application {
         Label sousTitre = new Label("Centre Urbain Nord — Portail d'accès");
         sousTitre.getStyleClass().add("subtitle");
 
-        // Sélecteur de mode : Citoyen ou Gestionnaire
         ToggleGroup groupeRole = new ToggleGroup();
         RadioButton rbCitoyen = new RadioButton("Espace Citoyen");
         rbCitoyen.setToggleGroup(groupeRole);
@@ -83,7 +81,6 @@ public class MainApp extends Application {
         HBox choixRole = new HBox(20, rbCitoyen, rbGestionnaire);
         choixRole.setPadding(new Insets(6, 0, 6, 0));
 
-        // Champs de saisie
         Label lblNom = new Label("Nom complet");
         TextField txtNom = new TextField();
         txtNom.setPromptText("Entrez votre nom et prénom");
@@ -97,7 +94,6 @@ public class MainApp extends Application {
         txtMotDePasse.setVisible(false);
         txtMotDePasse.setManaged(false);
 
-        // Bascule dynamique des champs selon le rôle choisi
         groupeRole.selectedToggleProperty().addListener((obs, oldVal, newVal) -> {
             boolean isAdmin = (newVal == rbGestionnaire);
             lblEmailOuMdp.setText(isAdmin ? "Mot de passe municipal" : "Adresse email");
@@ -134,32 +130,24 @@ public class MainApp extends Application {
                 ouvrirApplicationPrincipale();
             } else {
                 String emailSaisi = txtEmail.getText().trim().toLowerCase();
-                if (!emailSaisi.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
-                    lblErreur.setText("Veuillez saisir une adresse email valide.");
-                    return;
-                }
-
-                // Recherche si le citoyen existe déjà en mémoire, sinon création avec son nom
-                Optional<Citoyen> existant = quartier.getCitoyens().stream()
-                        .filter(c -> emailSaisi.equalsIgnoreCase(c.getEmail()))
-                        .findFirst();
-
-                if (existant.isPresent()) {
-                    this.citoyenConnecte = existant.get();
-                    this.citoyenConnecte.setNomComplet(nomSaisi);
-                } else {
-                    String idGenere = genererIdCitoyenUnique();
-                    Citoyen nouveau = new Citoyen(idGenere, nomSaisi, emailSaisi, 0);
-                    quartier.getCitoyens().add(nouveau);
-                    this.citoyenConnecte = nouveau;
-                    try {
-                        ecoPulseDAO.ajouterCitoyen(idGenere, nomSaisi, 0);
-                    } catch (SQLException ignored) {
+                try {
+                    Optional<Citoyen> existant = quartier.rechercherCitoyenParEmail(emailSaisi);
+                    if (existant.isPresent()) {
+                        this.citoyenConnecte = existant.get();
+                        this.citoyenConnecte.setNomComplet(nomSaisi);
+                    } else {
+                        Citoyen nouveau = quartier.inscrireCitoyen(nomSaisi, emailSaisi);
+                        this.citoyenConnecte = nouveau;
+                        try {
+                            ecoPulseDAO.ajouterCitoyen(nouveau);
+                        } catch (SQLException ignored) {
+                        }
                     }
+                    this.modeGestionnaire = false;
+                    ouvrirApplicationPrincipale();
+                } catch (DonneeInvalideException ex) {
+                    lblErreur.setText(ex.getMessage());
                 }
-
-                this.modeGestionnaire = false;
-                ouvrirApplicationPrincipale();
             }
         });
 
@@ -184,7 +172,6 @@ public class MainApp extends Application {
         rootLayout = new BorderPane();
         rootLayout.getStyleClass().add("app-root");
 
-        // Pour les vues qui nécessitent un objet Citoyen même en mode gestionnaire
         Citoyen profilVueCitoyen = (citoyenConnecte != null)
                 ? citoyenConnecte
                 : new Citoyen("ADM-01", nomGestionnaireConnecte, "admin@ecopulse.tn", 0);
@@ -299,45 +286,23 @@ public class MainApp extends Application {
         lblStatutBd.setStyle("-fx-font-size: 11.5px;");
 
         btnAjouterCitoyen.setOnAction(e -> {
-            String nom = txtNomCitoyen.getText().trim();
-            String email = txtEmailCitoyen.getText().trim().toLowerCase();
-
-            if (nom.length() < 3 || !nom.matches("^[\\p{L}][\\p{L} '-]{1,58}[\\p{L}]$")) {
-                lblStatutBd.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #B91C1C;");
-                lblStatutBd.setText("Nom invalide (minimum 3 lettres).");
-                return;
-            }
-
-            if (email.isEmpty() || !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
-                lblStatutBd.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #B91C1C;");
-                lblStatutBd.setText("Adresse email invalide.");
-                return;
-            }
-
-            boolean emailExiste = quartier.getCitoyens().stream()
-                    .anyMatch(c -> c.getEmail() != null && c.getEmail().equalsIgnoreCase(email));
-            if (emailExiste) {
-                lblStatutBd.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #B91C1C;");
-                lblStatutBd.setText("Cet email est déjà enregistré.");
-                return;
-            }
-
-            String idGenere = genererIdCitoyenUnique();
-            Citoyen nouveau = new Citoyen(idGenere, nom, email, 0);
-            quartier.getCitoyens().add(nouveau);
-
             try {
-                ecoPulseDAO.ajouterCitoyen(idGenere, nom, 0);
-                lblStatutBd.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #15803D;");
-                lblStatutBd.setText("Enregistré (" + idGenere + ") dans MySQL.");
-            } catch (SQLException ex) {
-                lblStatutBd.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #B45309;");
-                lblStatutBd.setText("Ajouté en local (" + idGenere + ").");
+                Citoyen nouveau = quartier.inscrireCitoyen(txtNomCitoyen.getText(), txtEmailCitoyen.getText());
+                try {
+                    ecoPulseDAO.ajouterCitoyen(nouveau);
+                    lblStatutBd.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #15803D;");
+                    lblStatutBd.setText("Enregistré (" + nouveau.getIdCitoyen() + ") dans MySQL.");
+                } catch (SQLException ex) {
+                    lblStatutBd.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #B45309;");
+                    lblStatutBd.setText("Ajouté en local (" + nouveau.getIdCitoyen() + ").");
+                }
+                txtNomCitoyen.clear();
+                txtEmailCitoyen.clear();
+                rafraichirToutesLesVues();
+            } catch (DonneeInvalideException ex) {
+                lblStatutBd.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #B91C1C;");
+                lblStatutBd.setText(ex.getMessage());
             }
-
-            txtNomCitoyen.clear();
-            txtEmailCitoyen.clear();
-            rafraichirToutesLesVues();
         });
 
         adminCard.getChildren().addAll(adminHeader, txtNomCitoyen, txtEmailCitoyen, btnAjouterCitoyen, lblStatutBd);
@@ -363,33 +328,6 @@ public class MainApp extends Application {
             action.run();
         });
         return btn;
-    }
-
-    private String genererIdCitoyenUnique() {
-        int maxNum = 100;
-        for (Citoyen c : quartier.getCitoyens()) {
-            String id = c.getIdCitoyen();
-            if (id != null && id.startsWith("CIT-")) {
-                try {
-                    int num = Integer.parseInt(id.substring(4));
-                    if (num > maxNum) {
-                        maxNum = num;
-                    }
-                } catch (NumberFormatException ignored) {
-                }
-            }
-        }
-        String candidat;
-        do {
-            maxNum++;
-            candidat = "CIT-" + maxNum;
-        } while (idExisteDeja(candidat));
-        return candidat;
-    }
-
-    private boolean idExisteDeja(String idRecherche) {
-        return quartier.getCitoyens().stream()
-                .anyMatch(c -> idRecherche.equalsIgnoreCase(c.getIdCitoyen()));
     }
 
     private void rafraichirToutesLesVues() {

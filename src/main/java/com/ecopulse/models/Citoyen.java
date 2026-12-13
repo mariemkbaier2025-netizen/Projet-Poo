@@ -2,7 +2,9 @@ package com.ecopulse.models;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public class Citoyen {
@@ -10,7 +12,7 @@ public class Citoyen {
     private String nomComplet;
     private String email;
     private int soldeEcoPoints;
-    public List<ActionCitoyenne> actions;
+    private final List<ActionCitoyenne> actions;
 
     public Citoyen(String idCitoyen, String nomComplet, String email, int soldeEcoPoints) {
         this.idCitoyen = idCitoyen;
@@ -85,6 +87,18 @@ public class Citoyen {
     }
 
     public List<ActionCitoyenne> getActions() {
-        return actions;
+        return Collections.unmodifiableList(actions);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Citoyen citoyen)) return false;
+        return Objects.equals(idCitoyen, citoyen.idCitoyen);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(idCitoyen);
     }
 }

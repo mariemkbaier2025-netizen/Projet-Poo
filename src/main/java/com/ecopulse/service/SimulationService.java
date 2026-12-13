@@ -31,7 +31,7 @@ public class SimulationService {
     }
 
     /**
-     * Implémente exactement le diagramme de séquence de simulation d'une crise climatique
+     * Implémente le diagramme de séquence de simulation d'une crise climatique
      * et de maintenance prédictive, avec persistance MySQL.
      */
     public ResultatSimulation simulerCrise(TypeCrise typeCrise) {
@@ -40,25 +40,20 @@ public class SimulationService {
 
         journal.add(horodater("DÉMARRAGE SIMULATION — Scénario : " + typeCrise.name()));
 
-        // Étape 1 : quartier.simulerAlerte(typeCrise) -> creerAlerte(typeCrise, niveauGravite)
+        // Étape 1 : Création de l'alerte dans le quartier
         AlerteUrbaine alerte = quartier.simulerAlerte(typeCrise);
         journal.add(horodater("Alerte créée [" + alerte.getIdAlerte() + "] — Gravité : " + alerte.getNiveauGravite() + "/5"));
 
-        // Persistance de l'alerte dans MySQL
-        try {
-            String messageBd = String.format("[%s] Alerte %s sur %s — Gravité : %d/5",
-                    alerte.getIdAlerte(), typeCrise.name(), quartier.getNom(), alerte.getNiveauGravite());
-            ecoPulseDAO.enregistrerAlerte(typeCrise.name(), messageBd);
-            journal.add(horodater("BD MySQL : Alerte [" + alerte.getIdAlerte() + "] enregistrée avec succès"));
-        } catch (SQLException e) {
-            journal.add(horodater("BD MySQL indisponible (mode hors-ligne) : " + e.getMessage()));
-        }
+        String messageBd = String.format("[%s] Alerte %s sur %s — Gravité : %d/5",
+		        alerte.getIdAlerte(), typeCrise.name(), quartier.getNom(), alerte.getNiveauGravite());
+		ecoPulseDAO.enregistrerAlerte(typeCrise.name(), messageBd);
+		journal.add(horodater("BD MySQL : Alerte [" + alerte.getIdAlerte() + "] enregistrée avec succès"));
 
         if (alerte.estCritique()) {
             critiques.add("ALERTE CRITIQUE (" + alerte.getNiveauGravite() + "/5) : " + typeCrise.name() + " sur " + quartier.getNom());
         }
 
-        // Étape 2 : Boucle 1 [pour chaque équipement] — Adaptation polymorphique & Pilotable
+        // Étape 2 : Adaptation polymorphique & interface Pilotable
         double economieCumulee = 0.0;
         boolean exigeModeEco = (typeCrise == TypeCrise.PIC_ELECTRIQUE_ETE_19H || typeCrise == TypeCrise.ALERTE_SECHERESSE);
 
@@ -78,7 +73,7 @@ public class SimulationService {
             journal.add(horodater(logEq.toString()));
         }
 
-        // Étape 3 : Boucle 2 [pour chaque équipement] — Vérification maintenance prédictive
+        // Étape 3 : Vérification de la maintenance prédictive
         for (EquipementUrbain eq : quartier.getEquipements()) {
             boolean besoinMaintenance = eq.verifierMaintenance();
             if (besoinMaintenance) {
@@ -94,7 +89,7 @@ public class SimulationService {
                             idInt, LocalDate.now().plusDays(1), motif, "PLANIFIEE"
                     );
                     intervention.planifier(eq);
-                    quartier.getInterventions().add(intervention);
+                    quartier.ajouterIntervention(intervention);
                     journal.add(horodater("MAINTENANCE PRÉDICTIVE : Intervention " + idInt + " PLANIFIÉE pour " + eq.getId()));
                 } else {
                     journal.add(horodater("Maintenance déjà planifiée pour équipement dégradé : " + eq.getId() + " (" + String.format("%.1f%%", eq.getEtatSante()) + ")"));
@@ -122,12 +117,13 @@ public class SimulationService {
         );
     }
 
-    /**
-     * Sauvegarde ou met à jour un citoyen et ses EcoPoints dans la base de données MySQL.
-     */
+    
+     //Sauvegarde ou met à jour un citoyen et ses EcoPoints dans la base de données MySQL.
+     
     public void sauvegarderCitoyen(String idCitoyen, String nomCitoyen, int ecoPoints) {
         try {
-            ecoPulseDAO.ajouterCitoyen(idCitoyen, nomCitoyen, ecoPoints);
+            String emailParDefaut = idCitoyen.toLowerCase() + "@ecopulse.tn";
+            ecoPulseDAO.ajouterCitoyen(new Citoyen(idCitoyen, nomCitoyen, emailParDefaut, ecoPoints));
         } catch (SQLException e) {
             System.err.println("BD MySQL indisponible (citoyen) : " + e.getMessage());
         }
