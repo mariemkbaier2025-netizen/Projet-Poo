@@ -154,7 +154,7 @@ public class MaintenanceView extends ScrollPane {
                         "etatSante = " + String.format("%.1f%%", sel.getEtatSante()), "PLANIFIEE"
                 );
                 im.planifier(sel);
-                quartier.getInterventions().add(im);
+                quartier.ajouterIntervention(im);
                 afficherMessage("Intervention " + idInt + " planifiée pour " + sel.getNom(), false);
                 refresh();
             }

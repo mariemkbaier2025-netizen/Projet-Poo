@@ -1,6 +1,6 @@
 package com.ecopulse.models;
 
-public class MajelConnecte extends EquipementHydrique {
+public class MajelConnecte extends EquipementHydrique implements Pilotable, StockageHydrique {
     private String qualiteEau;
     private double debitCollectePluie;
 
@@ -74,4 +74,16 @@ public class MajelConnecte extends EquipementHydrique {
     public void setDebitCollectePluie(double debitCollectePluie) {
         this.debitCollectePluie = Math.max(0.0, debitCollectePluie);
     }
+
+	@Override
+	public void basculerModeEco(boolean actif) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public boolean estEnModeEco() {
+		// TODO Auto-generated method stub
+		return false;
+	}
 }
