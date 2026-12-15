@@ -87,10 +87,7 @@ public class EauView extends ScrollPane {
                 .collect(Collectors.toList());
 
         for (MajelConnecte majel : majels) {
-            majelsPane.getChildren().add(
-                    buildMajelCard(majel)
-            );
-        }
+            majelsPane.getChildren().add(buildMajelCard(majel));}
 
         MajelConnecte majelPrincipal =
                 majels.isEmpty() ? null : majels.get(0);
