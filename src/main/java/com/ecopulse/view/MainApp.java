@@ -47,6 +47,15 @@ public class MainApp extends Application {
         this.primaryStage = primaryStage;
         this.quartier = Quartier.initialiserDonneesCentreUrbainNord();
 
+        // Chargement des citoyens persistés dans MySQL au démarrage
+        try {
+            for (Citoyen c : ecoPulseDAO.chargerCitoyens()) {
+                this.quartier.chargerCitoyenDepuisBd(c);
+            }
+        } catch (SQLException e) {
+            System.err.println("Chargement MySQL impossible au démarrage : " + e.getMessage());
+        }
+
         afficherEcranConnexion();
     }
 
@@ -140,7 +149,8 @@ public class MainApp extends Application {
                         this.citoyenConnecte = nouveau;
                         try {
                             ecoPulseDAO.ajouterCitoyen(nouveau);
-                        } catch (SQLException ignored) {
+                        } catch (SQLException ex) {
+                            System.err.println("Erreur insertion MySQL (connexion) : " + ex.getMessage());
                         }
                     }
                     this.modeGestionnaire = false;
@@ -294,7 +304,7 @@ public class MainApp extends Application {
                     lblStatutBd.setText("Enregistré (" + nouveau.getIdCitoyen() + ") dans MySQL.");
                 } catch (SQLException ex) {
                     lblStatutBd.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #B45309;");
-                    lblStatutBd.setText("Ajouté en local (" + nouveau.getIdCitoyen() + ").");
+                    lblStatutBd.setText("Local (" + nouveau.getIdCitoyen() + ") — Erreur SQL : " + ex.getMessage());
                 }
                 txtNomCitoyen.clear();
                 txtEmailCitoyen.clear();
