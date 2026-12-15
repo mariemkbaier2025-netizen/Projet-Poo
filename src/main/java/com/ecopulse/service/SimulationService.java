@@ -90,7 +90,7 @@ public class SimulationService {
             journal.add(horodater(logEq.toString()));
         }
 
-        // Étape 3 : maintenance prédictive (équipements avec etatSante < 50 %)
+        // Étape 3 : maintenance prédictive (équipement avec etatSante < 50 %)
         for (EquipementUrbain eq : quartier.getEquipements()) {
             boolean besoinMaintenance = eq.verifierMaintenance();
             if (besoinMaintenance) {
