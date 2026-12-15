@@ -13,17 +13,25 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+/*
+ * cette classe représente un quartier de la ville (ici le Centre Urbain Nord)
+ * Elle gère ses équipements, ses citoyens, ses alertes et ses interventions et elle calcule les bilans (électricité, eau) et l'EcoScore.
+ */
+
 public class Quartier {
     private final String idQuartier;
     private final String nom;
     private final double superficieHa;
     private double ecoScore;
 
+    
+// Les listes sont privées
     private final List<EquipementUrbain> equipements;
     private final List<Citoyen> citoyens;
     private final List<AlerteUrbaine> alertes;
     private final List<InterventionMaintenance> interventions;
 
+ //le constructeur crée un quartier et prépare les 4 listes vides   
     public Quartier(String idQuartier, String nom, double superficieHa, double ecoScore) {
         this.idQuartier = idQuartier;
         this.nom = nom;
@@ -34,7 +42,12 @@ public class Quartier {
         this.alertes = new ArrayList<>();
         this.interventions = new ArrayList<>();
     }
-
+/*
+ * Rôle : cette méthode ajoute un équipement au quartier après trois vérifications :ID valide, capacité inférieure à 30, ID pas déjà utilisé.
+ *  Sinon, elle lance une exception
+ * Ensuite elle recalcule l'EcoScore.
+ */
+    
     public void ajouterEquipement(EquipementUrbain eq) throws DonneeInvalideException, CapaciteDepasseeException {
         if (eq == null || eq.getId() == null || eq.getId().isBlank()) {
             throw new DonneeInvalideException("L'identifiant de l'équipement est invalide ou vide.");
@@ -44,27 +57,30 @@ public class Quartier {
         }
         boolean existe = equipements.stream().anyMatch(e -> e.getId().equalsIgnoreCase(eq.getId()));
         if (existe) {
-            throw new DonneeInvalideException("Un équipement avec l'ID '" + eq.getId() + "' existe déjà dans le quartier.");
+            throw new DonneeInvalideException("Un équipement avec l'ID '" + eq.getId() + "' existe déja  dans le quartier.");
         }
         this.equipements.add(eq);
         calculerEcoScore();
     }
-
+    
+/*
+ * cette méthode supprime un équipement grâce à son ID
+ * Si l'équipement n'existe pas, elle lance EquipementIntrouvableException
+ */
     public boolean supprimerEquipement(String id) throws EquipementIntrouvableException {
         if (id == null || id.isBlank()) {
             throw new EquipementIntrouvableException("Identifiant d'équipement non fourni.");
         }
         boolean removed = this.equipements.removeIf(e -> e.getId().equalsIgnoreCase(id));
         if (!removed) {
-            throw new EquipementIntrouvableException("Équipement introuvable avec l'identifiant : " + id);
+            throw new EquipementIntrouvableException("équipement introuvable avec l'identifiant : " + id);
         }
         calculerEcoScore();
         return true;
     }
 
-    /**
-     * Valide les données, génère un identifiant unique et inscrit un nouveau citoyen.
-     */
+   //la méthode inscrireCitoyen vérifie le nom et l'email, puis crée et enregistre un citoyen
+    
     public Citoyen inscrireCitoyen(String nomComplet, String email) throws DonneeInvalideException {
         String nomNettoye = (nomComplet == null) ? "" : nomComplet.trim();
         String emailNettoye = (email == null) ? "" : email.trim().toLowerCase();
@@ -76,7 +92,7 @@ public class Quartier {
             throw new DonneeInvalideException("Adresse email invalide (ex: nom@domaine.tn).");
         }
         if (rechercherCitoyenParEmail(emailNettoye).isPresent()) {
-            throw new DonneeInvalideException("Cet email est déjà enregistré dans le quartier.");
+            throw new DonneeInvalideException("Cet email est déja  enregistré dans le quartier.");
         }
 
         String idGenere = genererIdCitoyenUnique();
@@ -85,6 +101,8 @@ public class Quartier {
         return nouveau;
     }
 
+//cette méthode cherche un citoyen avec son email
+// Optional veut dire que le résultat peut être vide
     public Optional<Citoyen> rechercherCitoyenParEmail(String email) {
         if (email == null) return Optional.empty();
         return citoyens.stream()
@@ -92,6 +110,7 @@ public class Quartier {
                 .findFirst();
     }
 
+ //cette méthode fabrique un nouvel ID de citoyen   
     private String genererIdCitoyenUnique() {
         int maxNum = 100;
         for (Citoyen c : citoyens) {
@@ -111,17 +130,19 @@ public class Quartier {
         } while (idCitoyenExiste(candidat));
         return candidat;
     }
-
+//cette méthode vérifie si un ID de citoyen existe déja
     private boolean idCitoyenExiste(String idRecherche) {
         return citoyens.stream().anyMatch(c -> idRecherche.equalsIgnoreCase(c.getIdCitoyen()));
     }
 
+//cette méthode ajoute une intervention de maintenance a la liste    
     public void ajouterIntervention(InterventionMaintenance intervention) {
         if (intervention != null) {
             this.interventions.add(intervention);
         }
     }
 
+//cette méthode additionne le bilan énergetique de tous les équipements énergetiques    
     public double calculerBilanElectriqueKw() {
         double bilan = 0.0;
         for (EquipementUrbain eq : equipements) {
@@ -132,6 +153,7 @@ public class Quartier {
         return Math.round(bilan * 10.0) / 10.0;
     }
 
+//cette méthode additionne l'eau stocké dans les équipements de stockage hydrique actifs
     public double calculerReserveHydriqueLitres() {
         double totalLitres = 0.0;
         for (EquipementUrbain eq : equipements) {
@@ -141,12 +163,8 @@ public class Quartier {
         }
         return Math.round(totalLitres * 10.0) / 10.0;
     }
-    public void chargerCitoyenDepuisBd(Citoyen c) {
-        if (c != null && rechercherCitoyenParEmail(c.getEmail()).isEmpty()) {
-            this.citoyens.add(c);
-        }
-    }
 
+//cette méthode calcule la note écologique du quartier (de 0 à 100)
     public double calculerEcoScore() {
         if (equipements.isEmpty()) {
             this.ecoScore = 0.0;
@@ -173,6 +191,7 @@ public class Quartier {
         return this.ecoScore;
     }
 
+//cette méthode crée une alerte de test selon le type de crise    
     public AlerteUrbaine simulerAlerte(TypeCrise type) {
         int gravite = switch (type) {
             case PIC_ELECTRIQUE_ETE_19H -> 4;
@@ -186,6 +205,7 @@ public class Quartier {
         return alerte;
     }
 
+//cette méthode donne la liste des équipements qui ont besoin de maintenance    
     public List<EquipementUrbain> listerEquipementsDegrades() {
         return equipements.stream()
                 .filter(EquipementUrbain::verifierMaintenance)
@@ -196,7 +216,7 @@ public class Quartier {
         Quartier cun = new Quartier("Q-CUN-01", "Centre Urbain Nord - Tunis", 45.0, 84.5);
 
         OmbriereSolaire omb01 = new OmbriereSolaire(
-                "OMB-01", "Ombrière Parking Nord", "Centre Urbain Nord", true, 92.0,
+                "OMB-01", "Ombriére Parking Nord", "Centre Urbain Nord", true, 92.0,
                 60.0, 48.5, 300.0, 0.81, 650.0
         );
         BorneRecharge borne01 = new BorneRecharge(
@@ -214,7 +234,7 @@ public class Quartier {
         ev01.setMajelSource(majel01);
 
         OmbriereSolaire omb02 = new OmbriereSolaire(
-                "OMB-02", "Ombrière Technopôle", "Centre Urbain Nord", true, 96.0,
+                "OMB-02", "Ombriére Technopole", "Centre Urbain Nord", true, 96.0,
                 45.0, 36.2, 220.0, 0.84, 650.0
         );
         MajelConnecte majel02 = new MajelConnecte(
@@ -253,6 +273,7 @@ public class Quartier {
         return cun;
     }
 
+//Getters et Setters    
     public String getIdQuartier() {
         return idQuartier;
     }
