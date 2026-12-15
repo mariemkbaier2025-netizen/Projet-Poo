@@ -1,7 +1,7 @@
 package com.ecopulse.models;
 
 import java.time.LocalDateTime;
-import java.util.List;kk
+import java.util.List;
 
 /**
  * Représente une alerte urbaine déclenchée dans le quartier
