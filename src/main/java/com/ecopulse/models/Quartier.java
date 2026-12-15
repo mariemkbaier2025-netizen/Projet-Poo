@@ -141,6 +141,11 @@ public class Quartier {
         }
         return Math.round(totalLitres * 10.0) / 10.0;
     }
+    public void chargerCitoyenDepuisBd(Citoyen c) {
+        if (c != null && rechercherCitoyenParEmail(c.getEmail()).isEmpty()) {
+            this.citoyens.add(c);
+        }
+    }
 
     public double calculerEcoScore() {
         if (equipements.isEmpty()) {
