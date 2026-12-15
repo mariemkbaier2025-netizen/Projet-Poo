@@ -8,8 +8,18 @@ import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.Separator;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.net.URL;
@@ -18,6 +28,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+
+ // Classe principale JavaFX : gère la connexion par rôle et la navigation entre les vues.
+ 
 public class MainApp extends Application {
 
     private static final String MOT_DE_PASSE_ADMIN = "admin123";
@@ -47,10 +60,11 @@ public class MainApp extends Application {
         this.primaryStage = primaryStage;
         this.quartier = Quartier.initialiserDonneesCentreUrbainNord();
 
-        // Chargement des citoyens persistés dans MySQL au démarrage
+        // Chargement des citoyens enregistrés dans MySQL
         try {
-            for (Citoyen c : ecoPulseDAO.chargerCitoyens()) {
-                this.quartier.chargerCitoyenDepuisBd(c);
+            List<Citoyen> citoyensBd = ecoPulseDAO.chargerCitoyens();
+            for (int i = 0; i < citoyensBd.size(); i++) {
+                this.quartier.chargerCitoyenDepuisBd(citoyensBd.get(i));
             }
         } catch (SQLException e) {
             System.err.println("Chargement MySQL impossible au démarrage : " + e.getMessage());
@@ -59,9 +73,7 @@ public class MainApp extends Application {
         afficherEcranConnexion();
     }
 
-    /**
-     * Écran d'authentification séparant le Mode Citoyen et le Mode Gestionnaire.
-     */
+    // Écran de connexion (Espace Citoyen vs Gestionnaire Municipal)
     private void afficherEcranConnexion() {
         VBox page = new VBox();
         page.setAlignment(Pos.CENTER);
@@ -103,6 +115,7 @@ public class MainApp extends Application {
         txtMotDePasse.setVisible(false);
         txtMotDePasse.setManaged(false);
 
+        // Bascule entre champ Email et Mot de passe
         groupeRole.selectedToggleProperty().addListener((obs, oldVal, newVal) -> {
             boolean isAdmin = (newVal == rbGestionnaire);
             lblEmailOuMdp.setText(isAdmin ? "Mot de passe municipal" : "Adresse email");
@@ -175,9 +188,7 @@ public class MainApp extends Application {
         primaryStage.show();
     }
 
-    /**
-     * Ouvre l'interface principale adaptée au profil connecté (Citoyen ou Gestionnaire).
-     */
+    // Ouvre l'interface principale selon le rôle connecté
     private void ouvrirApplicationPrincipale() {
         rootLayout = new BorderPane();
         rootLayout.getStyleClass().add("app-root");
@@ -213,6 +224,7 @@ public class MainApp extends Application {
         primaryStage.show();
     }
 
+    // Barre supérieure (titre, profil actif, déconnexion)
     private HBox buildTopBar() {
         HBox topBar = new HBox(14);
         topBar.getStyleClass().add("top-bar");
@@ -251,6 +263,7 @@ public class MainApp extends Application {
         return topBar;
     }
 
+    // Menu latéral du gestionnaire et ajout rapide d'un citoyen
     private VBox buildSidebar() {
         VBox nav = new VBox(6);
         nav.getStyleClass().add("sidebar");
@@ -270,10 +283,10 @@ public class MainApp extends Application {
 
         btnDash.getStyleClass().add("nav-btn-active");
 
-        // --- SECTION ADMIN : INSCRIPTION D'UN CITOYEN ---
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
+        // Formulaire d'inscription citoyen en base MySQL
         VBox adminCard = new VBox(8);
         adminCard.setPadding(new Insets(12));
         adminCard.setStyle("-fx-background-color: #F9FAFB; -fx-background-radius: 6; -fx-border-color: #E5E7EB; -fx-border-radius: 6;");
@@ -324,6 +337,7 @@ public class MainApp extends Application {
         return nav;
     }
 
+    // Crée un bouton de navigation latéral
     private Button createNavButton(String text, Runnable action) {
         Button btn = new Button(text);
         btn.getStyleClass().add("nav-btn");
@@ -332,7 +346,9 @@ public class MainApp extends Application {
         navButtons.add(btn);
 
         btn.setOnAction(e -> {
-            navButtons.forEach(b -> b.getStyleClass().remove("nav-btn-active"));
+            for (int i = 0; i < navButtons.size(); i++) {
+                navButtons.get(i).getStyleClass().remove("nav-btn-active");
+            }
             btn.getStyleClass().add("nav-btn-active");
             rafraichirToutesLesVues();
             action.run();
@@ -340,6 +356,7 @@ public class MainApp extends Application {
         return btn;
     }
 
+    // Actualise toutes les vues après une action
     private void rafraichirToutesLesVues() {
         if (!modeGestionnaire && citoyenConnecte != null) {
             updateCitizenHeaderBadge();
@@ -358,6 +375,7 @@ public class MainApp extends Application {
         }
     }
 
+    // Applique la feuille de style CSS
     private void appliquerCss(Scene scene) {
         URL cssUrl = getClass().getResource("/com/ecopulse/view/style.css");
         if (cssUrl != null) {

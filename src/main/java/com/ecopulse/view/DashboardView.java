@@ -1,6 +1,9 @@
 package com.ecopulse.view;
 
-import com.ecopulse.models.*;
+import com.ecopulse.models.AlerteUrbaine;
+import com.ecopulse.models.EquipementEnergetique;
+import com.ecopulse.models.EquipementUrbain;
+import com.ecopulse.models.Quartier;
 import javafx.animation.FadeTransition;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -12,9 +15,18 @@ import javafx.scene.chart.PieChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.*;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
+import java.util.List;
+
+
+ // Vue du tableau de bord principal (KPI, graphique énergétique et alertes).
+ 
 public class DashboardView extends ScrollPane {
 
     private final Quartier quartier;
@@ -35,18 +47,19 @@ public class DashboardView extends ScrollPane {
         root.setPadding(new Insets(24));
         root.getStyleClass().add("view-container");
 
-        // En-tête
+        // En-tête de la page
         HBox header = new HBox(12);
         header.setAlignment(Pos.CENTER_LEFT);
         VBox titleBox = new VBox(4);
         Label title = new Label("Tableau de Bord Stratégique — " + quartier.getNom());
         title.getStyleClass().add("page-title");
-        Label subtitle = new Label("Supervision temps réel • Superficie : " + quartier.getSuperficieHa() + " ha • ID : " + quartier.getIdQuartier());
+        Label subtitle = new Label("Supervision temps réel • Superficie : " + quartier.getSuperficieHa()
+                + " ha • ID : " + quartier.getIdQuartier());
         subtitle.getStyleClass().add("page-subtitle");
         titleBox.getChildren().addAll(title, subtitle);
         header.getChildren().add(titleBox);
 
-        // Cartes KPI
+        // Grille des 4 cartes KPI
         GridPane kpiGrid = new GridPane();
         kpiGrid.setHgap(16);
         kpiGrid.setVgap(16);
@@ -80,7 +93,7 @@ public class DashboardView extends ScrollPane {
         kpiGrid.add(cardEau, 2, 0);
         kpiGrid.add(cardAlertes, 3, 0);
 
-        // Zone graphiques et alertes
+        // Graphique énergétique et journal des alertes
         HBox middleRow = new HBox(20);
         middleRow.setAlignment(Pos.TOP_LEFT);
 
@@ -109,6 +122,7 @@ public class DashboardView extends ScrollPane {
         refresh();
     }
 
+    // Crée une carte indicateur (KPI)
     private VBox createKpiCard(String titre, Label valLabel, String desc, ProgressBar extraBar) {
         VBox card = new VBox(8);
         card.getStyleClass().add("kpi-card");
@@ -123,13 +137,14 @@ public class DashboardView extends ScrollPane {
         return card;
     }
 
+    // Actualise les valeurs et graphiques depuis le quartier
     public void refresh() {
         double score = quartier.getEcoScore();
         lblEcoScore.setText(String.format("%.1f / 100", score));
 
         Timeline timeline = new Timeline(
                 new KeyFrame(Duration.ZERO, new KeyValue(barEcoScore.progressProperty(), 0)),
-                new KeyFrame(Duration.millis(750), new KeyValue(barEcoScore.progressProperty(), score / 100.0))
+                new KeyFrame(Duration.millis(650), new KeyValue(barEcoScore.progressProperty(), score / 100.0))
         );
         timeline.play();
 
@@ -139,54 +154,69 @@ public class DashboardView extends ScrollPane {
         double reserveLitres = quartier.calculerReserveHydriqueLitres();
         lblReserveEau.setText(String.format("%,.0f L", reserveLitres));
 
-        long totalEq = quartier.getEquipements().size();
-        long degrades = quartier.listerEquipementsDegrades().size();
-        lblAlertesActives.setText(totalEq + " actifs (" + degrades + " dégradé)");
+        List<EquipementUrbain> equipements = quartier.getEquipements();
+        List<EquipementUrbain> degrades = quartier.listerEquipementsDegrades();
+        lblAlertesActives.setText(equipements.size() + " actifs (" + degrades.size() + " dégradé)");
 
-        // PieChart énergétique
-        double prodSolaire = quartier.getEquipements().stream()
-                .filter(e -> e instanceof OmbriereSolaire)
-                .mapToDouble(e -> ((OmbriereSolaire) e).getFluxActuelKw())
-                .sum();
-        double consoBornes = quartier.getEquipements().stream()
-                .filter(e -> e instanceof BorneRecharge)
-                .mapToDouble(e -> ((BorneRecharge) e).getFluxActuelKw())
-                .sum();
+        // Calcul polymorphique de la production et consommation
+        double prodSolaire = 0.0;
+        double consoBornes = 0.0;
+        for (int i = 0; i < equipements.size(); i++) {
+            EquipementUrbain eq = equipements.get(i);
+            if (eq instanceof EquipementEnergetique) {
+                double bilan = ((EquipementEnergetique) eq).calculerBilanEnergetique();
+                if (bilan > 0) {
+                    prodSolaire += bilan;
+                } else if (bilan < 0) {
+                    consoBornes += Math.abs(bilan);
+                }
+            }
+        }
 
         pieEnergie.setData(FXCollections.observableArrayList(
                 new PieChart.Data(String.format("Production Solaire (%.1f kW)", prodSolaire), Math.max(0.1, prodSolaire)),
                 new PieChart.Data(String.format("Consommation Bornes VE (%.1f kW)", consoBornes), Math.max(0.1, consoBornes))
         ));
 
-        // Liste alertes & équipements dégradés
+        // Affichage des 3 dernières alertes
         boxAlertesList.getChildren().clear();
-        for (int i = quartier.getAlertes().size() - 1; i >= Math.max(0, quartier.getAlertes().size() - 3); i--) {
-            AlerteUrbaine a = quartier.getAlertes().get(i);
+        List<AlerteUrbaine> alertes = quartier.getAlertes();
+        int debut = Math.max(0, alertes.size() - 3);
+        for (int i = alertes.size() - 1; i >= debut; i--) {
+            AlerteUrbaine a = alertes.get(i);
             HBox item = new HBox(10);
             item.setAlignment(Pos.CENTER_LEFT);
             item.getStyleClass().add(a.estCritique() ? "alert-item-critical" : "alert-item-info");
+
             Label badge = new Label("Niv. " + a.getNiveauGravite());
             badge.getStyleClass().add(a.estCritique() ? "badge-danger" : "badge-success");
+
             Label txt = new Label(a.getTypeCrise().name() + " (" + a.getIdAlerte() + ")");
             txt.getStyleClass().add("alert-text");
+
             item.getChildren().addAll(badge, txt);
             boxAlertesList.getChildren().add(item);
         }
 
-        for (EquipementUrbain deg : quartier.listerEquipementsDegrades()) {
+        // Affichage des équipements dégradés (< 50%)
+        for (int i = 0; i < degrades.size(); i++) {
+            EquipementUrbain deg = degrades.get(i);
             HBox item = new HBox(10);
             item.setAlignment(Pos.CENTER_LEFT);
             item.getStyleClass().add("alert-item-warning");
+
             Label badge = new Label("SANTÉ " + String.format("%.0f%%", deg.getEtatSante()));
             badge.getStyleClass().add("badge-warning");
+
             Label txt = new Label(deg.getNom() + " — Maintenance requise");
             txt.getStyleClass().add("alert-text");
+
             item.getChildren().addAll(badge, txt);
             boxAlertesList.getChildren().add(item);
         }
 
-        FadeTransition ft = new FadeTransition(Duration.millis(350), this.getContent());
-        ft.setFromValue(0.85);
+        FadeTransition ft = new FadeTransition(Duration.millis(300), this.getContent());
+        ft.setFromValue(0.88);
         ft.setToValue(1.0);
         ft.play();
     }

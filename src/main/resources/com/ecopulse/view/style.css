@@ -1,7 +1,3 @@
-/* =========================================================
-   ECOCITY : EcoPulse — Design Éditorial Sobre & Humain
-   ========================================================= */
-
 .root, .app-root {
     -fx-base: #F9FAFB;
     -fx-background-color: #F9FAFB;
@@ -10,7 +6,7 @@
     -fx-text-fill: #111827;
 }
 
-/* --- TOP BAR --- */
+/* Barre supérieure */
 .top-bar {
     -fx-background-color: #FFFFFF;
     -fx-border-color: #E5E7EB;
@@ -32,7 +28,7 @@
     -fx-background-radius: 6;
 }
 
-/* --- SIDEBAR --- */
+/* Menu latéral */
 .sidebar {
     -fx-background-color: #FFFFFF;
     -fx-border-color: #E5E7EB;
@@ -67,7 +63,7 @@
     -fx-font-weight: 600;
 }
 
-/* --- CARTES & CONTENEURS --- */
+/* Cartes et conteneurs */
 .card, .kpi-card, .panel, .chart-card {
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 8;
@@ -77,23 +73,64 @@
     -fx-padding: 16;
 }
 
-/* --- TITRES & TEXTES --- */
+/* Titres et valeurs KPI */
 .label {
     -fx-text-fill: #1F2937;
 }
 
-.title, .section-title, .view-title {
+.title, .page-title, .section-title, .view-title {
     -fx-font-size: 19px;
     -fx-font-weight: 700;
     -fx-text-fill: #111827;
 }
 
-.subtitle, .muted-text {
+.card-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #111827;
+}
+
+.subtitle, .page-subtitle, .muted-text {
     -fx-font-size: 12.5px;
     -fx-text-fill: #6B7280;
 }
 
-/* --- BADGES SOBRES --- */
+.kpi-title {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #6B7280;
+}
+
+.kpi-desc, .card-body-text {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #4B5563;
+}
+
+.kpi-value-emerald {
+    -fx-font-size: 24px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #15803D;
+}
+
+.kpi-value-amber {
+    -fx-font-size: 24px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #B45309;
+}
+
+.kpi-value-cyan {
+    -fx-font-size: 24px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #0369A1;
+}
+
+.kpi-value-rose {
+    -fx-font-size: 22px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #B91C1C;
+}
+
+/* Badges et alertes */
 .badge-success {
     -fx-background-color: #ECFDF5;
     -fx-text-fill: #065F46;
@@ -127,7 +164,37 @@
     -fx-padding: 4 10 4 10;
 }
 
-/* --- BOUTONS SOBRES & NATURELS (Style Application Métier) --- */
+.alert-item-critical {
+    -fx-background-color: #FEF2F2;
+    -fx-border-color: #FECACA;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 12 8 12;
+}
+
+.alert-item-warning {
+    -fx-background-color: #FFFBEB;
+    -fx-border-color: #FDE68A;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 12 8 12;
+}
+
+.alert-item-info, .feedback-banner, .podium-row {
+    -fx-background-color: #F3F4F6;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 12 8 12;
+}
+
+.alert-text {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 500;
+    -fx-text-fill: #1F2937;
+}
+
+/* Boutons */
 .button {
     -fx-background-radius: 6;
     -fx-border-radius: 6;
@@ -167,7 +234,7 @@
     -fx-background-color: #991B1B;
 }
 
-/* --- CHAMPS DE SAISIE --- */
+/* Champs de saisie */
 .text-field, .password-field, .combo-box {
     -fx-background-color: #FFFFFF;
     -fx-border-color: #D1D5DB;
@@ -183,8 +250,8 @@
     -fx-border-width: 1.5;
 }
 
-/* --- TABLEAUX & LISTES --- */
-.table-view, .list-view {
+/* Tableaux, listes et barres de progression */
+.table-view, .list-view, .console-area {
     -fx-background-color: #FFFFFF;
     -fx-border-color: #E5E7EB;
     -fx-border-radius: 6;
@@ -222,6 +289,10 @@
 .progress-bar > .bar {
     -fx-background-color: #15803D;
     -fx-background-radius: 4;
+}
+
+.water-progress > .bar {
+    -fx-background-color: #0284C7;
 }
 
 .scroll-pane, .scroll-pane > .viewport {
