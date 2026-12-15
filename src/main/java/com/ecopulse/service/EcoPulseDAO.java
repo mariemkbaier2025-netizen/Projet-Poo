@@ -28,6 +28,24 @@ public class EcoPulseDAO {
 		// TODO Auto-generated method stub
 		
 	}
+	public java.util.List<Citoyen> chargerCitoyens() throws SQLException {
+        java.util.List<Citoyen> liste = new java.util.ArrayList<>();
+        String sql = "SELECT id_citoyen, nom_complet, email, solde_ecopoints FROM citoyens";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             java.sql.ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                Citoyen c = new Citoyen(
+                        rs.getString("id_citoyen"),
+                        rs.getString("nom_complet"),
+                        rs.getString("email"),
+                        rs.getInt("solde_ecopoints")
+                );
+                liste.add(c);
+            }
+        }
+        return liste;
+    }
 
     // Garde tes autres méthodes existantes en dessous (enregistrerAlerte, etc.)
 }
