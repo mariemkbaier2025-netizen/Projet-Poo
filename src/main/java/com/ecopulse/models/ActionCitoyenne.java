@@ -13,7 +13,7 @@ public abstract class ActionCitoyenne {
         this.dateAction = dateAction != null ? dateAction : LocalDateTime.now();
         this.pointsGagnes = 0;
         this.validee = false;
-    }
+    } //7777
 
     public abstract int calculerPoints();
 
